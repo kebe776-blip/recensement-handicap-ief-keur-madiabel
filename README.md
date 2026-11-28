@@ -4,6 +4,14 @@ Formulaire web pour l'**IEF de Keur Madiabel** (Académie de Kaolack).
 
 Le directeur renseigne son école et son nom une seule fois. Il peut ensuite ajouter des élèves ; la liste du bas affiche uniquement les élèves de son école. Les données sont enregistrées directement dans **Supabase**. Le site est hébergé sur **GitHub Pages**.
 
+## Site en ligne
+
+- **Application** : https://kebe776-blip.github.io/recensement-handicap-ief-keur-madiabel/
+- **Dépôt GitHub** : https://github.com/kebe776-blip/recensement-handicap-ief-keur-madiabel
+- **Projet Supabase** : `pnaaierfouiejkxrznpi` (région `eu-west-1`)
+
+La table `eleves`, le trigger et les règles RLS sont déjà en place. La base est vide.
+
 ---
 
 ## Fonctionnalités
@@ -40,7 +48,7 @@ robots.txt
 
 ## 1. Configurer Supabase
 
-> Pour ce projet, `js/config.js` est déjà renseigné avec l'URL et la clé publishable du projet Supabase de l'IEF. Il reste à exécuter le script SQL ci-dessous si ce n'est pas déjà fait.
+> Pour ce projet, `js/config.js` est déjà renseigné et le script SQL a déjà été exécuté sur le projet Supabase de l'IEF. Les instructions ci-dessous servent de référence ou pour recréer un environnement.
 
 ### Créer le projet
 
@@ -111,6 +119,8 @@ Testez :
 ---
 
 ## 3. Publier sur GitHub Pages
+
+> Le dépôt et GitHub Pages sont déjà configurés pour ce projet : https://kebe776-blip.github.io/recensement-handicap-ief-keur-madiabel/. Les étapes ci-dessous servent de référence.
 
 ### Créer le dépôt
 
