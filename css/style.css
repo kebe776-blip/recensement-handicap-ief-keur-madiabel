@@ -292,23 +292,11 @@ h3 {
   min-width: 0;
 }
 
-fieldset.field {
-  border: 0;
-  padding: 0;
-  margin: 0;
-}
-
 label,
-.label,
-legend {
+.label {
   color: #334155;
   font-size: 0.86rem;
   font-weight: 700;
-}
-
-legend {
-  padding: 0;
-  margin-bottom: 6px;
 }
 
 input[type="text"],
@@ -357,8 +345,7 @@ textarea:focus {
 
 input.is-invalid,
 select.is-invalid,
-textarea.is-invalid,
-fieldset.is-invalid .segment span {
+textarea.is-invalid {
   border-color: var(--danger) !important;
   background: #fffafa;
 }
@@ -372,69 +359,6 @@ fieldset.is-invalid .segment span {
 
 .field-error:empty {
   display: none;
-}
-
-.readonly-value {
-  min-height: 46px;
-  display: flex;
-  align-items: center;
-  padding: 10px 12px;
-  border: 1px dashed #cbd5d2;
-  border-radius: 10px;
-  background: #f8faf9;
-  color: #334155;
-  font-weight: 700;
-}
-
-/* ---------- Choix du sexe ---------- */
-
-.segmented {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.segment {
-  position: relative;
-  display: block;
-  cursor: pointer;
-}
-
-.segment input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.segment span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 46px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--muted);
-  font-weight: 700;
-  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-}
-
-.segment:hover span {
-  border-color: #b8d8d3;
-}
-
-.segment input:checked + span {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  color: var(--primary-dark);
-  box-shadow: inset 0 0 0 1px var(--primary);
-}
-
-.segment input:focus-visible + span {
-  outline: 3px solid rgba(15, 118, 110, 0.28);
-  outline-offset: 2px;
 }
 
 /* ---------- Boutons ---------- */
@@ -713,7 +637,7 @@ fieldset.is-invalid .segment span {
 
 table {
   width: 100%;
-  min-width: 880px;
+  min-width: 620px;
   border-collapse: collapse;
   font-size: 0.86rem;
 }
@@ -746,29 +670,6 @@ tbody tr:last-child td {
 
 tbody tr:hover {
   background: #fbfdfc;
-}
-
-.cell-name {
-  min-width: 190px;
-}
-
-.student-name {
-  display: block;
-  color: var(--text);
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.student-note {
-  display: block;
-  max-width: 260px;
-  margin-top: 2px;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.78rem;
-  overflow-wrap: anywhere;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .badge {
@@ -975,20 +876,6 @@ tbody tr:hover {
     text-transform: uppercase;
   }
 
-  .cell-name {
-    display: block;
-    text-align: left;
-  }
-
-  .cell-name::before {
-    display: block;
-    margin-bottom: 2px;
-  }
-
-  .student-note {
-    max-width: none;
-    white-space: normal;
-  }
 }
 
 @media (max-width: 760px) {

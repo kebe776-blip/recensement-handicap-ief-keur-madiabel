@@ -31,18 +31,15 @@
   const editProfileBtn = $('edit-profile-btn');
 
   const studentForm = $('student-form');
-  const formEcole = $('form-ecole');
   const prenomInput = $('prenom');
   const nomInput = $('nom');
-  const sexeFieldset = studentForm.querySelector('.sexe-field');
-  const sexeRadios = studentForm.querySelectorAll('input[name="sexe"]');
+  const sexeSelect = $('sexe');
   const ageInput = $('age');
   const classeInput = $('classe');
   const localityInput = $('localite');
   const handicapSelect = $('type_handicap');
   const suiviSelect = $('suivi_medical');
   const contactInput = $('contact_parental');
-  const chefInput = $('chef_etablissement');
   const observationsInput = $('observations');
   const submitBtn = $('submit-btn');
 
@@ -55,7 +52,6 @@
   const handicapError = $('handicap-error');
   const suiviError = $('suivi-error');
   const contactError = $('contact-error');
-  const chefError = $('chef-error');
   const observationsError = $('observations-error');
 
   const refreshBtn = $('refresh-btn');
@@ -80,14 +76,13 @@
   const fieldMap = {
     prenom: { input: prenomInput, error: prenomError, focus: prenomInput },
     nom: { input: nomInput, error: nomError, focus: nomInput },
-    sexe: { input: sexeFieldset, error: sexeError, focus: sexeRadios[0] },
+    sexe: { input: sexeSelect, error: sexeError, focus: sexeSelect },
     age: { input: ageInput, error: ageError, focus: ageInput },
     classe: { input: classeInput, error: classeError, focus: classeInput },
     localite: { input: localityInput, error: localityError, focus: localityInput },
     type_handicap: { input: handicapSelect, error: handicapError, focus: handicapSelect },
     suivi_medical: { input: suiviSelect, error: suiviError, focus: suiviSelect },
     contact_parental: { input: contactInput, error: contactError, focus: contactInput },
-    chef_etablissement: { input: chefInput, error: chefError, focus: chefInput },
     observations: { input: observationsInput, error: observationsError, focus: observationsInput },
   };
 
@@ -101,7 +96,6 @@
     'type_handicap',
     'suivi_medical',
     'contact_parental',
-    'chef_etablissement',
     'observations',
   ];
 
@@ -129,17 +123,6 @@
 
   function escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, (character) => HTML_ESCAPES[character]);
-  }
-
-  function formatDate(value) {
-    if (!value) return '—';
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '—';
-    return date.toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
   }
 
   function formatDateTime(value) {
@@ -388,9 +371,8 @@
 
     if (!oldSchool || schoolChanged) {
       resetStudentForm();
-    } else {
-      chefInput.value = profile.chef;
-      if (!localityInput.value.trim()) localityInput.value = profile.commune || '';
+    } else if (!localityInput.value.trim()) {
+      localityInput.value = profile.commune || '';
     }
 
     showToast(
@@ -406,8 +388,6 @@
   function applyProfileToUI() {
     profileSchool.textContent = profile.ecole;
     profileChef.textContent = profile.chef;
-    formEcole.textContent = profile.ecole;
-    chefInput.value = profile.chef;
     if (!localityInput.value.trim()) localityInput.value = profile.commune || '';
     listSubtitle.textContent = `Élèves de ${profile.ecole}.`;
   }
@@ -423,7 +403,7 @@
       observationsInput,
     ];
     return textFields.some((input) => input.value.trim() !== '')
-      || Boolean(studentForm.querySelector('input[name="sexe"]:checked'))
+      || Boolean(sexeSelect.value)
       || Boolean(handicapSelect.value)
       || Boolean(suiviSelect.value);
   }
@@ -431,7 +411,6 @@
   function resetStudentForm(options = {}) {
     const focus = options.focus !== false;
     studentForm.reset();
-    chefInput.value = profile ? profile.chef : '';
     localityInput.value = profile ? profile.commune || '' : '';
     clearAllFieldErrors();
     if (focus) prenomInput.focus();
@@ -473,14 +452,13 @@
     const data = {
       prenom: prenomInput.value.trim(),
       nom: nomInput.value.trim(),
-      sexe: studentForm.querySelector('input[name="sexe"]:checked')?.value || '',
+      sexe: sexeSelect.value,
       age: ageInput.value.trim(),
       classe: classeInput.value.trim(),
       localite: localityInput.value.trim(),
       type_handicap: handicapSelect.value,
       suivi_medical: suiviSelect.value,
       contact_parental: contactInput.value.trim(),
-      chef_etablissement: chefInput.value.trim(),
       observations: observationsInput.value.trim(),
     };
 
@@ -493,7 +471,7 @@
     if (!data.nom) errors.nom = 'Le nom est obligatoire.';
     else if (data.nom.length > 80) errors.nom = 'Le nom est trop long (80 caractères max).';
 
-    if (data.sexe !== 'F' && data.sexe !== 'M') errors.sexe = 'Choisissez Fille ou Garçon.';
+    if (data.sexe !== 'F' && data.sexe !== 'M') errors.sexe = 'Choisissez F ou M.';
 
     if (!data.age) errors.age = 'L\'âge est obligatoire.';
     else if (!Number.isInteger(age) || age < 3 || age > 30) errors.age = 'Indiquez un âge entier entre 3 et 30 ans.';
@@ -507,9 +485,6 @@
     if (data.contact_parental && !isValidPhone(data.contact_parental)) {
       errors.contact_parental = 'Indiquez un numéro valide (7 à 15 chiffres).';
     }
-
-    if (!data.chef_etablissement) errors.chef_etablissement = 'Le chef d\'établissement est obligatoire.';
-    else if (data.chef_etablissement.length > 120) errors.chef_etablissement = 'Le nom est trop long (120 caractères max).';
 
     if (data.observations.length > 1000) errors.observations = 'Les observations sont trop longues (1000 caractères max).';
 
@@ -575,7 +550,7 @@
         suivi_medical: data.suivi_medical,
         contact_parental: data.contact_parental || null,
         observations: data.observations || null,
-        chef_etablissement: data.chef_etablissement,
+        chef_etablissement: profile.chef,
       });
 
       showToast('Élève enregistré avec succès.', 'success');
@@ -745,29 +720,19 @@
 
     studentsBody.innerHTML = visible.map((student) => {
       const position = positions.get(student.id) || '—';
-      const sexeLabel = student.sexe === 'F' ? 'Fille' : 'Garçon';
+      const sexeLabel = student.sexe === 'F' ? 'F' : 'M';
       const sexeClass = student.sexe === 'F' ? 'badge-fille' : 'badge-garcon';
       const handicap = student.type_handicap || '—';
       const handicapClass = HANDICAPS.includes(handicap) ? `badge-${handicap.toLowerCase()}` : 'badge-autre';
-      const note = student.observations
-        ? `<span class="student-note" title="${escapeHtml(student.observations)}">${escapeHtml(student.observations)}</span>`
-        : '';
 
       return `
         <tr>
           <td data-label="N°">${position}</td>
-          <td data-label="Élève" class="cell-name">
-            <span class="student-name">${escapeHtml(student.prenom)} ${escapeHtml(student.nom)}</span>
-            ${note}
-          </td>
+          <td data-label="Prénom">${escapeHtml(student.prenom)}</td>
+          <td data-label="Nom">${escapeHtml(student.nom)}</td>
           <td data-label="Sexe"><span class="badge ${sexeClass}">${sexeLabel}</span></td>
           <td data-label="Âge">${escapeHtml(student.age)} ans</td>
-          <td data-label="Classe">${escapeHtml(student.classe || '—')}</td>
-          <td data-label="Handicap"><span class="badge ${handicapClass}">${escapeHtml(handicap)}</span></td>
-          <td data-label="Suivi">${escapeHtml(student.suivi_medical || '—')}</td>
-          <td data-label="Contact">${escapeHtml(student.contact_parental || '—')}</td>
-          <td data-label="Chef">${escapeHtml(student.chef_etablissement || '—')}</td>
-          <td data-label="Date">${formatDate(student.created_at)}</td>
+          <td data-label="Type de handicap"><span class="badge ${handicapClass}">${escapeHtml(handicap)}</span></td>
         </tr>
       `;
     }).join('');

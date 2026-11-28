@@ -16,11 +16,11 @@ La table `eleves`, le trigger et les règles RLS sont déjà en place. La base e
 
 ## Fonctionnalités
 
-- Première visite : choix de l'école (saisie libre + suggestions des 101 écoles de l'IEF) et du chef d'établissement.
-- Formulaire : prénom, nom, sexe, âge, classe/daara, localité, type de handicap, ordonnances/consultation, contact parental, observations.
+- Première visite : choix de l'école (saisie libre + suggestions des 101 écoles de l'IEF) et du chef d'établissement. Ces informations ne sont pas redemandées dans le formulaire élève.
+- Formulaire : prénom, nom, sexe (liste **F / M**), âge, classe en saisie libre, localité, type de handicap, ordonnances/consultation, contact parental, observations.
 - Types de handicap : **Visuel**, **Auditif**, **Moteur** (comme le fichier Excel).
 - Suivi médical : **Consultation**, **Ordonnance**, **Consultation et Ordonnance**, **Aucun**.
-- Liste filtrée sur l'école : 10 derniers élèves par défaut, bouton pour tout afficher, recherche, total filles/garçons, récapitulatif par handicap et par suivi.
+- Liste filtrée sur l'école : tableau avec les colonnes **N°, prénom, nom, sexe, âge, type de handicap**, 10 derniers élèves par défaut, bouton pour tout afficher, recherche, total filles/garçons, récapitulatif par handicap et par suivi.
 - Export CSV compatible Excel (séparateur `;`, accents conservés).
 - Aucune suppression ni modification depuis le site : les corrections se font dans Supabase.
 - Affichage adapté au téléphone.
@@ -171,10 +171,11 @@ Ces informations sont mémorisées dans le navigateur de l'appareil. Le bouton *
 
 ### Ajouter un élève
 
-Remplissez le formulaire puis cliquez sur **Enregistrer l'élève**. L'élève est immédiatement envoyé dans Supabase et apparaît en haut de la liste.
+Remplissez le formulaire puis cliquez sur **Enregistrer l'élève**. L'école et le chef d'établissement sont repris automatiquement du profil de l'appareil. L'élève est immédiatement envoyé dans Supabase et apparaît en haut de la liste.
 
 ### Liste
 
+- Le tableau affiche **N°, prénom, nom, sexe, âge et type de handicap**.
 - Les **10 derniers élèves** sont affichés par défaut.
 - **Afficher tous les élèves** pour voir toute l'école.
 - La recherche filtre par nom, classe, handicap, chef, localité ou observations.
@@ -260,6 +261,6 @@ GitHub Pages peut mettre quelques minutes à publier. Faites `Ctrl + F5` pour fo
 - Bibliothèque Supabase incluse dans `js/vendor/supabase.js` (version 2.119.2), pour ne pas dépendre d'un CDN.
 - La liste `js/ecoles.js` est générée à partir de `LISTE DES ECOLES.xlsx` (101 écoles, 5 communes).
 - Âge accepté : 3 à 30 ans.
-- Champs obligatoires : prénom, nom, sexe, âge, type de handicap, suivi médical, chef d'établissement.
+- Champs obligatoires : prénom, nom, sexe, âge, type de handicap, suivi médical. Le chef d'établissement est demandé lors de la configuration de l'école.
 - Champs facultatifs : classe, localité, contact parental, observations.
 - Navigateurs récents : Chrome, Edge, Firefox, Safari.

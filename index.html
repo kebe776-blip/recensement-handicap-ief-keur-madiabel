@@ -125,20 +125,15 @@
               <p class="field-error" id="nom-error" role="alert"></p>
             </div>
 
-            <fieldset class="field sexe-field" data-field="sexe" aria-describedby="sexe-error">
-              <legend>Sexe <span class="req">*</span></legend>
-              <div class="segmented">
-                <label class="segment">
-                  <input type="radio" name="sexe" value="F" data-field="sexe" required>
-                  <span>Fille</span>
-                </label>
-                <label class="segment">
-                  <input type="radio" name="sexe" value="M" data-field="sexe" required>
-                  <span>Garçon</span>
-                </label>
-              </div>
+            <div class="field">
+              <label for="sexe">Sexe <span class="req">*</span></label>
+              <select id="sexe" name="sexe" data-field="sexe" aria-describedby="sexe-error" required>
+                <option value="">Choisir…</option>
+                <option value="F">F</option>
+                <option value="M">M</option>
+              </select>
               <p class="field-error" id="sexe-error" role="alert"></p>
-            </fieldset>
+            </div>
 
             <div class="field">
               <label for="age">Âge <span class="req">*</span></label>
@@ -148,21 +143,7 @@
 
             <div class="field">
               <label for="classe">Classe ou daara</label>
-              <input id="classe" name="classe" type="text" list="classes-list" maxlength="80" data-field="classe" aria-describedby="classe-error" placeholder="Ex : CM1, Daara 2">
-              <datalist id="classes-list">
-                <option value="Maternelle"></option>
-                <option value="CI"></option>
-                <option value="CP"></option>
-                <option value="CE1"></option>
-                <option value="CE2"></option>
-                <option value="CM1"></option>
-                <option value="CM2"></option>
-                <option value="6e"></option>
-                <option value="5e"></option>
-                <option value="4e"></option>
-                <option value="3e"></option>
-                <option value="Daara"></option>
-              </datalist>
+              <input id="classe" name="classe" type="text" maxlength="80" data-field="classe" aria-describedby="classe-error" placeholder="Ex : CM1, Daara 2">
               <p class="field-error" id="classe-error" role="alert"></p>
             </div>
 
@@ -170,18 +151,6 @@
               <label for="localite">Localité</label>
               <input id="localite" name="localite" type="text" maxlength="120" data-field="localite" aria-describedby="localite-error" placeholder="Ex : Keur Madiabel">
               <p class="field-error" id="localite-error" role="alert"></p>
-            </div>
-
-            <div class="field">
-              <span class="label">École ou daara</span>
-              <div class="readonly-value" id="form-ecole">—</div>
-              <p class="hint">Pour changer d'école, cliquez sur « Modifier » en haut.</p>
-            </div>
-
-            <div class="field">
-              <label for="chef_etablissement">Chef d'établissement <span class="req">*</span></label>
-              <input id="chef_etablissement" name="chef_etablissement" type="text" maxlength="120" data-field="chef_etablissement" aria-describedby="chef-error" placeholder="Prénom et nom" required>
-              <p class="field-error" id="chef-error" role="alert"></p>
             </div>
 
             <div class="field">
@@ -276,15 +245,11 @@
             <thead>
               <tr>
                 <th scope="col">N°</th>
-                <th scope="col">Élève</th>
+                <th scope="col">Prénom</th>
+                <th scope="col">Nom</th>
                 <th scope="col">Sexe</th>
                 <th scope="col">Âge</th>
-                <th scope="col">Classe</th>
-                <th scope="col">Handicap</th>
-                <th scope="col">Suivi</th>
-                <th scope="col">Contact</th>
-                <th scope="col">Chef</th>
-                <th scope="col">Date</th>
+                <th scope="col">Type de handicap</th>
               </tr>
             </thead>
             <tbody id="students-body"></tbody>
