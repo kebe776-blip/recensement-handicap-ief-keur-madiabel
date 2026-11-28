@@ -812,71 +812,7 @@ tbody tr:hover {
 
 /* ---------- Tablette / mobile ---------- */
 
-@media (max-width: 900px) {
-  .table-wrap {
-    overflow: visible;
-    border: 0;
-  }
-
-  table,
-  thead,
-  tbody,
-  tr,
-  th,
-  td {
-    display: block;
-  }
-
-  table {
-    min-width: 0;
-  }
-
-  thead {
-    display: none;
-  }
-
-  tbody {
-    display: grid;
-    gap: 12px;
-  }
-
-  tbody tr {
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    background: #fff;
-  }
-
-  tbody tr:hover {
-    background: #fff;
-  }
-
-  td {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 7px 0;
-    border-bottom: 1px dashed #edf2f0;
-    text-align: right;
-  }
-
-  td:last-child {
-    border-bottom: 0;
-  }
-
-  td::before {
-    content: attr(data-label);
-    flex-shrink: 0;
-    color: var(--muted);
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    text-align: left;
-    text-transform: uppercase;
-  }
-
-}
+/* Le tableau reste un vrai tableau ; il défile horizontalement sur petit écran. */
 
 @media (max-width: 760px) {
   .header-inner {
