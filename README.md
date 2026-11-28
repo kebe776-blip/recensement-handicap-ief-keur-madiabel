@@ -16,12 +16,12 @@ La table `eleves`, le trigger et les règles RLS sont déjà en place. La base e
 
 ## Fonctionnalités
 
-- Première visite : choix de l'école (saisie libre + suggestions des 101 écoles de l'IEF) et du chef d'établissement. Ces informations ne sont pas redemandées dans le formulaire élève.
+- Première visite : saisie libre du nom de l'école ou daara et du chef d'établissement. Ces informations ne sont pas redemandées dans le formulaire élève.
 - Formulaire : prénom, nom, sexe (liste **F / M**), âge, classe en saisie libre, localité, type de handicap, ordonnances/consultation, contact parental, observations.
 - Types de handicap : **Visuel**, **Auditif**, **Moteur** (comme le fichier Excel).
 - Suivi médical : **Consultation**, **Ordonnance**, **Consultation et Ordonnance**, **Aucun**.
 - Liste filtrée sur l'école : tableau avec les colonnes **N°, prénom, nom, sexe, âge, type de handicap**, 10 derniers élèves par défaut, bouton pour tout afficher, recherche, total filles/garçons, récapitulatif par handicap et par suivi.
-- Export CSV compatible Excel (séparateur `;`, accents conservés).
+- Export Excel au format CSV (séparateur `;`, accents conservés), protégé par le mot de passe `kebson89`.
 - Aucune suppression ni modification depuis le site : les corrections se font dans Supabase.
 - Affichage adapté au téléphone.
 
@@ -34,7 +34,7 @@ index.html
 css/style.css
 js/config.js          ← URL + clé publique Supabase
 js/app.js             ← logique du formulaire et de la liste
-js/ecoles.js          ← liste des 101 écoles
+js/ecoles.js          ← liste interne pour préremplir la localité
 js/vendor/supabase.js ← bibliothèque Supabase incluse localement
 supabase/schema.sql   ← table + sécurité à exécuter dans Supabase
 README.md
@@ -164,7 +164,7 @@ Ouvrez cette adresse et testez l'ajout d'un élève.
 ### Première visite
 
 Le directeur saisit :
-- le nom de son **école ou daara** (choisir dans la liste ou écrire librement) ;
+- le nom de son **école ou daara**, en saisie libre ;
 - son nom de **chef d'établissement**.
 
 Ces informations sont mémorisées dans le navigateur de l'appareil. Le bouton **Modifier** en haut permet de les changer.
@@ -179,7 +179,7 @@ Remplissez le formulaire puis cliquez sur **Enregistrer l'élève**. L'école et
 - Les **10 derniers élèves** sont affichés par défaut.
 - **Afficher tous les élèves** pour voir toute l'école.
 - La recherche filtre par nom, classe, handicap, chef, localité ou observations.
-- **Exporter CSV** télécharge la liste complète de l'école, ouvrable dans Excel.
+- **Exporter Excel** demande le mot de passe, puis télécharge la liste complète de l'école au format CSV, ouvrable dans Excel.
 
 ### Changer d'école
 
@@ -189,12 +189,13 @@ Cliquez sur **Modifier** en haut. Si vous changez le nom de l'école, la liste b
 
 ## Confidentialité et sécurité
 
-> **Important** : le site n'a ni mot de passe ni code d'accès, comme demandé. Le filtrage par école est fait dans l'interface, pas dans la base. Toute personne qui connaît le lien et la clé publique peut techniquement lire ou ajouter des données via l'API Supabase.
+> **Important** : le site n'a pas de connexion pour consulter ou ajouter des élèves. Le filtrage par école est fait dans l'interface, pas dans la base. Toute personne qui connaît le lien et la clé publique peut techniquement lire ou ajouter des données via l'API Supabase. Le mot de passe d'export est une protection simple, pas une sécurité forte.
 
 Mesures déjà en place :
 
 - La clé `service_role` n'est **jamais** utilisée dans le site, et l'application bloque son utilisation par erreur (ainsi que les clés secrètes `sb_secret_...`).
 - Les règles RLS autorisent seulement la **lecture** et l'**ajout**. La modification et la suppression sont bloquées.
+- L'export demande le mot de passe `kebson89`, défini dans `js/app.js`. Ce mot de passe est visible dans le code source : il empêche un export accidentel, mais ne protège pas les données contre une personne techniquement avancée.
 - Le fichier `robots.txt` et la balise `noindex` demandent aux moteurs de recherche de ne pas indexer le site.
 - Le pied de page rappelle de ne pas diffuser le lien.
 
@@ -238,7 +239,7 @@ Vérifiez que le script SQL a bien créé les règles RLS et les autorisations. 
 
 Deux causes possibles :
 
-1. **Le nom de l'école ne correspond pas.** La liste est filtrée sur une clé sans accents, sans majuscules et avec des espaces normalisés. Utilisez les suggestions ou vérifiez le nom exact via « Modifier ».
+1. **Le nom de l'école ne correspond pas.** La liste est filtrée sur une clé sans accents, sans majuscules et avec des espaces normalisés. Vérifiez le nom exact via « Modifier » et écrivez toujours le même nom.
 2. **La règle de lecture RLS manque.** Dans Supabase > **Authentication** > **Policies** (ou **Database** > **Policies** selon la version), vérifiez que la politique `eleves_select_anon` existe sur la table `eleves`. Réexécutez `supabase/schema.sql` si besoin.
 
 ### Le projet Supabase est en pause
@@ -247,7 +248,7 @@ Avec le plan gratuit, un projet inactif depuis 7 jours est mis en pause. Ouvrez 
 
 ### Les accents ou les noms d'école ne correspondent pas
 
-L'application normalise les majuscules, accents et espaces pour retrouver la liste d'une école. Utilisez les suggestions de la liste pour éviter les variantes.
+L'application normalise les majuscules, accents et espaces pour retrouver la liste d'une école. Écrivez toujours le même nom d'école pour éviter les variantes.
 
 ### Le site ne se met pas à jour après une modification
 
@@ -260,7 +261,7 @@ GitHub Pages peut mettre quelques minutes à publier. Faites `Ctrl + F5` pour fo
 - Site 100 % statique : HTML, CSS et JavaScript, sans compilation.
 - Les fichiers CSS/JS sont appelés avec `?v=20261128` dans `index.html` pour forcer le rechargement après un déploiement. Changez ce numéro si vous modifiez ces fichiers.
 - Bibliothèque Supabase incluse dans `js/vendor/supabase.js` (version 2.119.2), pour ne pas dépendre d'un CDN.
-- La liste `js/ecoles.js` est générée à partir de `LISTE DES ECOLES.xlsx` (101 écoles, 5 communes).
+- La liste interne `js/ecoles.js` est générée à partir de `LISTE DES ECOLES.xlsx` (101 écoles, 5 communes) ; elle sert à préremplir la localité quand le nom saisi correspond.
 - Âge accepté : 3 à 30 ans.
 - Champs obligatoires : prénom, nom, sexe, âge, type de handicap, suivi médical. Le chef d'établissement est demandé lors de la configuration de l'école.
 - Champs facultatifs : classe, localité, contact parental, observations.

@@ -810,6 +810,61 @@ tbody tr:hover {
   }
 }
 
+/* ---------- Fenêtre de mot de passe ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.modal-card {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  animation: modal-in 0.15s ease-out;
+}
+
+.modal-card h2 {
+  margin-bottom: 4px;
+}
+
+.modal-card .card-subtitle {
+  margin-bottom: 16px;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 /* ---------- Tablette / mobile ---------- */
 
 /* Le tableau reste un vrai tableau ; il défile horizontalement sur petit écran. */
@@ -882,6 +937,14 @@ tbody tr:hover {
     bottom: 14px;
     left: 14px;
     max-width: none;
+  }
+
+  .modal {
+    padding: 14px;
+  }
+
+  .modal-card {
+    padding: 20px;
   }
 }
 

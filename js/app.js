@@ -7,6 +7,9 @@
   const SUIVIS = ['Consultation', 'Ordonnance', 'Consultation et Ordonnance', 'Aucun'];
   const PROFILE_KEY = 'recensement_handicap_profile_v1';
   const PAGE_SIZE = 1000;
+  // Mot de passe demandé avant l'export. Protection simple côté navigateur,
+  // pas une sécurité forte : le code source reste lisible par tous.
+  const EXPORT_PASSWORD = 'kebson89';
 
   const $ = (id) => document.getElementById(id);
 
@@ -22,7 +25,6 @@
   const setupChefError = $('setup-chef-error');
   const setupSubmit = $('setup-submit');
   const setupCancel = $('setup-cancel');
-  const ecolesList = $('ecoles-list');
 
   const app = $('app');
   const profileBar = $('profile-bar');
@@ -56,6 +58,12 @@
 
   const refreshBtn = $('refresh-btn');
   const exportBtn = $('export-btn');
+  const exportModal = $('export-modal');
+  const exportForm = $('export-form');
+  const exportPassword = $('export-password');
+  const exportPasswordError = $('export-password-error');
+  const exportCancel = $('export-cancel');
+  const exportBackdrop = $('export-modal-backdrop');
   const statTotal = $('stat-total');
   const statFilles = $('stat-filles');
   const statGarcons = $('stat-garcons');
@@ -254,16 +262,6 @@
       console.warn('Impossible d\'enregistrer le profil local', error);
       return false;
     }
-  }
-
-  function populateDatalists() {
-    if (!ecolesList) return;
-    ECOLES.forEach((item) => {
-      const option = document.createElement('option');
-      option.value = item.nom;
-      if (item.commune) option.label = item.commune;
-      ecolesList.appendChild(option);
-    });
   }
 
   function showSetupScreen(isEditing) {
@@ -793,6 +791,44 @@
     window.setTimeout(() => prenomInput.focus(), 300);
   }
 
+  function handleExportClick() {
+    if (!students.length) {
+      showToast('Aucun élève à exporter.', 'error');
+      return;
+    }
+
+    exportPassword.value = '';
+    exportPasswordError.textContent = '';
+    exportPassword.classList.remove('is-invalid');
+    exportPassword.removeAttribute('aria-invalid');
+    exportModal.hidden = false;
+    document.body.classList.add('modal-open');
+    window.setTimeout(() => exportPassword.focus(), 60);
+  }
+
+  function closeExportModal() {
+    exportModal.hidden = true;
+    document.body.classList.remove('modal-open');
+    exportBtn.focus();
+  }
+
+  function handleExportSubmit(event) {
+    event.preventDefault();
+    const password = exportPassword.value.trim();
+
+    if (password !== EXPORT_PASSWORD) {
+      exportPasswordError.textContent = 'Mot de passe incorrect.';
+      exportPassword.classList.add('is-invalid');
+      exportPassword.setAttribute('aria-invalid', 'true');
+      exportPassword.focus();
+      exportPassword.select();
+      return;
+    }
+
+    closeExportModal();
+    exportCsv();
+  }
+
   function exportCsv() {
     if (!students.length) {
       showToast('Aucun élève à exporter.', 'error');
@@ -850,7 +886,7 @@
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Export CSV téléchargé.', 'success');
+    showToast('Export Excel téléchargé.', 'success');
   }
 
   function showToast(message, type = 'success') {
@@ -907,7 +943,18 @@
 
     studentForm.addEventListener('submit', handleStudentSubmit);
     refreshBtn.addEventListener('click', loadStudents);
-    exportBtn.addEventListener('click', exportCsv);
+    exportBtn.addEventListener('click', handleExportClick);
+    exportForm.addEventListener('submit', handleExportSubmit);
+    exportCancel.addEventListener('click', closeExportModal);
+    exportBackdrop.addEventListener('click', closeExportModal);
+    exportPassword.addEventListener('input', () => {
+      exportPasswordError.textContent = '';
+      exportPassword.classList.remove('is-invalid');
+      exportPassword.removeAttribute('aria-invalid');
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !exportModal.hidden) closeExportModal();
+    });
     searchInput.addEventListener('input', handleSearch);
     toggleAllBtn.addEventListener('click', handleToggleAll);
     emptyAction.addEventListener('click', handleEmptyAction);
@@ -928,7 +975,6 @@
 
   function init() {
     bindEvents();
-    populateDatalists();
     exportBtn.disabled = true;
 
     if (!initSupabase()) return;
