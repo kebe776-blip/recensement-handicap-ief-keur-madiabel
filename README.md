@@ -17,6 +17,7 @@ La table `eleves`, le trigger et les règles RLS sont déjà en place. La base e
 ## Fonctionnalités
 
 - Première visite : saisie libre du nom de l'école ou daara et du chef d'établissement. Ces informations ne sont pas redemandées dans le formulaire élève.
+- Bouton **Aucun élève** à la configuration : enregistre l'école et le chef avec `aucun_eleve = true`, sans données élève ; la liste affiche alors « Aucun élève déclaré ».
 - Formulaire : prénom, nom, sexe (liste **F / M**), âge, classe en saisie libre, localité, type de handicap, ordonnances/consultation, contact parental, observations.
 - Types de handicap : **Visuel**, **Auditif**, **Moteur** (comme le fichier Excel).
 - Suivi médical : **Consultation**, **Ordonnance**, **Consultation et Ordonnance**, **Aucun**.
@@ -169,6 +170,8 @@ Le directeur saisit :
 
 Ces informations sont mémorisées dans le navigateur de l'appareil. Le bouton **Modifier** en haut permet de les changer.
 
+Si l'école n'a aucun élève en situation de handicap, cliquez sur **Aucun élève** : l'école et le chef sont enregistrés, les champs élèves restent vides, et la liste affiche « Aucun élève déclaré ».
+
 ### Ajouter un élève
 
 Remplissez le formulaire puis cliquez sur **Enregistrer l'élève**. L'école et le chef d'établissement sont repris automatiquement du profil de l'appareil. L'élève est immédiatement envoyé dans Supabase et apparaît en haut de la liste.
@@ -176,6 +179,7 @@ Remplissez le formulaire puis cliquez sur **Enregistrer l'élève**. L'école et
 ### Liste
 
 - Le tableau affiche **N°, prénom, nom, sexe, âge et type de handicap**.
+- Si une déclaration « Aucun élève » existe, la liste affiche « Aucun élève déclaré pour cette école ».
 - Les **10 derniers élèves** sont affichés par défaut.
 - **Afficher tous les élèves** pour voir toute l'école.
 - La recherche filtre par nom, classe, handicap, chef, localité ou observations.
@@ -218,6 +222,8 @@ L'application ne propose pas ces actions. Utilisez Supabase :
 3. Modifiez les champs ou supprimez la ligne avec le bouton prévu.
 
 Si vous modifiez le nom de l'école d'une ligne, le champ `ecole_cle` est recalculé automatiquement par le trigger.
+
+Une déclaration « Aucun élève » est une ligne de `eleves` avec `aucun_eleve = true` et tous les champs élèves vides. Pour l'annuler, supprimez cette ligne dans Supabase.
 
 ---
 
@@ -263,6 +269,8 @@ GitHub Pages peut mettre quelques minutes à publier. Faites `Ctrl + F5` pour fo
 - Bibliothèque Supabase incluse dans `js/vendor/supabase.js` (version 2.119.2), pour ne pas dépendre d'un CDN.
 - La liste interne `js/ecoles.js` est générée à partir de `LISTE DES ECOLES.xlsx` (101 écoles, 5 communes) ; elle sert à préremplir la localité quand le nom saisi correspond.
 - Âge accepté : 3 à 30 ans.
-- Champs obligatoires : prénom, nom, sexe, âge, type de handicap, suivi médical. Le chef d'établissement est demandé lors de la configuration de l'école.
+- Champs obligatoires pour un élève : prénom, nom, sexe, âge, type de handicap, suivi médical. Le chef d'établissement est demandé lors de la configuration de l'école. Une déclaration « Aucun élève » ne contient que l'école et le chef.
 - Champs facultatifs : classe, localité, contact parental, observations.
+- Une seule déclaration « Aucun élève » par école (index unique).
+- Les déclarations « Aucun élève » n'apparaissent pas dans le tableau des élèves ni dans l'export CSV ; elles sont consultables dans Supabase.
 - Navigateurs récents : Chrome, Edge, Firefox, Safari.

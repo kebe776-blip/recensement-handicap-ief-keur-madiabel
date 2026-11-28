@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0f766e">
   <title>Recensement des élèves — IEF Keur Madiabel</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=20261128-2">
+  <link rel="stylesheet" href="css/style.css?v=20261128-3">
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -96,8 +96,10 @@
 
         <div class="form-actions">
           <button type="submit" id="setup-submit" class="btn btn-primary">Commencer le recensement</button>
+          <button type="button" id="setup-none-btn" class="btn btn-secondary" title="Enregistrer cette école sans élève">Aucun élève</button>
           <button type="button" id="setup-cancel" class="btn btn-ghost" hidden>Annuler</button>
         </div>
+        <p class="hint setup-none-hint">Si votre école n'a aucun élève en situation de handicap, cliquez sur « Aucun élève ».</p>
       </form>
     </section>
 
@@ -300,6 +302,6 @@
   <script src="js/vendor/supabase.js"></script>
   <script src="js/config.js?v=20261128"></script>
   <script src="js/ecoles.js?v=20261128"></script>
-  <script src="js/app.js?v=20261128-3"></script>
+  <script src="js/app.js?v=20261128-4"></script>
 </body>
 </html>

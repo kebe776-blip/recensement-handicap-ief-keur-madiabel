@@ -24,6 +24,7 @@
   const setupEcoleError = $('setup-ecole-error');
   const setupChefError = $('setup-chef-error');
   const setupSubmit = $('setup-submit');
+  const setupNoneBtn = $('setup-none-btn');
   const setupCancel = $('setup-cancel');
 
   const app = $('app');
@@ -112,6 +113,8 @@
   let client = null;
   let profile = null;
   let students = [];
+  let noStudentDeclaration = false;
+  let declaringNoStudents = false;
   let showAll = false;
   let searchTerm = '';
   let loadToken = 0;
@@ -344,18 +347,8 @@
     return { ecole, chef };
   }
 
-  async function handleSetupSubmit(event) {
-    event.preventDefault();
-    const values = validateSetupForm();
-    if (!values) return;
-
-    const oldSchool = profile ? profile.ecole : '';
-    const schoolChanged = Boolean(oldSchool) && normalizeKey(oldSchool) !== normalizeKey(values.ecole);
-
-    if (schoolChanged && hasStudentFormData()) {
-      const confirmed = window.confirm('Changer d\'école va réinitialiser le formulaire en cours. Continuer ?');
-      if (!confirmed) return;
-    }
+  function activateProfile(values, options = {}) {
+    const { resetForm = false, focusForm = true } = options;
 
     profile = {
       ecole: values.ecole,
@@ -367,11 +360,31 @@
     applyProfileToUI();
     hideSetupScreen();
 
-    if (!oldSchool || schoolChanged) {
-      resetStudentForm();
+    if (resetForm) {
+      resetStudentForm({ focus: focusForm });
     } else if (!localityInput.value.trim()) {
       localityInput.value = profile.commune || '';
     }
+
+    return saved;
+  }
+
+  async function handleSetupSubmit(event) {
+    event.preventDefault();
+    if (declaringNoStudents) return;
+
+    const values = validateSetupForm();
+    if (!values) return;
+
+    const oldSchool = profile ? profile.ecole : '';
+    const schoolChanged = Boolean(oldSchool) && normalizeKey(oldSchool) !== normalizeKey(values.ecole);
+
+    if (schoolChanged && hasStudentFormData()) {
+      const confirmed = window.confirm('Changer d\'école va réinitialiser le formulaire en cours. Continuer ?');
+      if (!confirmed) return;
+    }
+
+    const saved = activateProfile(values, { resetForm: !oldSchool || schoolChanged });
 
     showToast(
       saved
@@ -381,6 +394,89 @@
     );
 
     await loadStudents();
+  }
+
+  function setDeclaringNoStudents(value) {
+    declaringNoStudents = value;
+    setupSubmit.disabled = value;
+    setupNoneBtn.disabled = value;
+    setupCancel.disabled = value;
+    setupNoneBtn.textContent = value ? 'Enregistrement…' : 'Aucun élève';
+  }
+
+  async function insertNoStudentDeclaration(values) {
+    const payload = {
+      prenom: null,
+      nom: null,
+      sexe: null,
+      age: null,
+      classe: null,
+      ecole: values.ecole,
+      ecole_cle: normalizeKey(values.ecole),
+      localite: null,
+      type_handicap: null,
+      suivi_medical: null,
+      contact_parental: null,
+      observations: null,
+      chef_etablissement: values.chef,
+      aucun_eleve: true,
+    };
+
+    const { error } = await client.from('eleves').insert(payload);
+    if (error) throw error;
+  }
+
+  async function handleSetupNoneClick() {
+    if (declaringNoStudents) return;
+
+    const values = validateSetupForm();
+    if (!values) return;
+
+    if (!client) {
+      showToast('La base n\'est pas disponible. Rechargez la page.', 'error');
+      return;
+    }
+
+    const oldSchool = profile ? profile.ecole : '';
+    const schoolChanged = Boolean(oldSchool) && normalizeKey(oldSchool) !== normalizeKey(values.ecole);
+
+    if (hasStudentFormData()) {
+      const message = schoolChanged
+        ? 'Changer d\'école et déclarer « Aucun élève » va réinitialiser le formulaire en cours. Continuer ?'
+        : 'Déclarer « Aucun élève » va réinitialiser le formulaire en cours. Continuer ?';
+      if (!window.confirm(message)) return;
+    }
+
+    setDeclaringNoStudents(true);
+
+    try {
+      await insertNoStudentDeclaration(values);
+      const saved = activateProfile(values, { resetForm: true, focusForm: false });
+      showToast(
+        saved
+          ? 'Aucun élève déclaré pour cette école.'
+          : 'Aucun élève déclaré pour cette session. Le profil ne sera pas mémorisé.',
+        saved ? 'success' : 'error'
+      );
+      await loadStudents();
+    } catch (error) {
+      const duplicate = error && (error.code === '23505' || /duplicate key/i.test(error.message || ''));
+      if (duplicate) {
+        const saved = activateProfile(values, { resetForm: true, focusForm: false });
+        showToast(
+          saved
+            ? 'Cette école est déjà déclarée sans élève.'
+            : 'Cette école est déjà déclarée sans élève. Le profil ne sera pas mémorisé.',
+          saved ? 'success' : 'error'
+        );
+        await loadStudents();
+      } else {
+        console.error('Erreur lors de la déclaration « Aucun élève »', error);
+        showToast(mapError(error), 'error');
+      }
+    } finally {
+      setDeclaringNoStudents(false);
+    }
   }
 
   function applyProfileToUI() {
@@ -600,7 +696,8 @@
       }
 
       if (token !== loadToken) return;
-      students = all;
+      noStudentDeclaration = all.some((row) => row.aucun_eleve === true);
+      students = all.filter((row) => row.aucun_eleve !== true);
       renderList();
     } catch (error) {
       if (token !== loadToken) return;
@@ -674,7 +771,7 @@
     if (query) {
       listStatus.textContent = `${filtered.length} résultat${filtered.length > 1 ? 's' : ''} pour « ${searchTerm.trim()} »`;
     } else if (students.length === 0) {
-      listStatus.textContent = '';
+      listStatus.textContent = noStudentDeclaration ? 'Aucun élève déclaré pour cette école.' : '';
     } else if (students.length <= 10) {
       listStatus.textContent = `${students.length} élève${students.length > 1 ? 's' : ''}`;
     } else if (showAll) {
@@ -688,8 +785,13 @@
       emptyState.hidden = false;
 
       if (students.length === 0) {
-        emptyTitle.textContent = 'Aucun élève enregistré pour cette école';
-        emptyText.textContent = 'Ajoutez le premier élève avec le formulaire ci-dessus. Si des élèves existent déjà, vérifiez le nom de l\'école via « Modifier ».';
+        if (noStudentDeclaration) {
+          emptyTitle.textContent = 'Aucun élève déclaré pour cette école';
+          emptyText.textContent = 'Cette école a été enregistrée avec la mention « Aucun élève ». Si vous devez finalement ajouter un élève, utilisez le formulaire ci-dessus.';
+        } else {
+          emptyTitle.textContent = 'Aucun élève enregistré pour cette école';
+          emptyText.textContent = 'Ajoutez le premier élève avec le formulaire ci-dessus. Si des élèves existent déjà, vérifiez le nom de l\'école via « Modifier ».';
+        }
         emptyAction.textContent = 'Ajouter un élève';
         emptyAction.dataset.action = 'focus-form';
         emptyAction.hidden = false;
@@ -938,6 +1040,7 @@
 
   function bindEvents() {
     setupForm.addEventListener('submit', handleSetupSubmit);
+    setupNoneBtn.addEventListener('click', handleSetupNoneClick);
     setupCancel.addEventListener('click', hideSetupScreen);
     editProfileBtn.addEventListener('click', () => showSetupScreen(true));
 
