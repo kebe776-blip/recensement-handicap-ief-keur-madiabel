@@ -40,6 +40,8 @@ robots.txt
 
 ## 1. Configurer Supabase
 
+> Pour ce projet, `js/config.js` est déjà renseigné avec l'URL et la clé publishable du projet Supabase de l'IEF. Il reste à exécuter le script SQL ci-dessous si ce n'est pas déjà fait.
+
 ### Créer le projet
 
 1. Créez un compte sur [supabase.com](https://supabase.com) et un nouveau projet.

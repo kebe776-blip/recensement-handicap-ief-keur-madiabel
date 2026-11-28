@@ -1,13 +1,10 @@
-// Configuration Supabase
+// Configuration Supabase — projet IEF Keur Madiabel
 //
-// Remplacez les deux valeurs ci-dessous par celles de votre projet :
-// Supabase > Project Settings > API > Project URL et anon public key
-// (ou "publishable key" selon la version de l'interface Supabase).
-//
-// La clé publique peut être visible dans le code : c'est normal.
-// Ne mettez JAMAIS la clé "service_role" dans ce fichier.
+// URL de base du projet (sans /rest/v1) et clé publishable.
+// La clé publishable peut être visible dans le code : c'est normal.
+// Ne mettez JAMAIS la clé service_role ou une clé sb_secret_... dans ce fichier.
 
 window.SUPABASE_CONFIG = {
-  url: "https://VOTRE-PROJET.supabase.co",
-  anonKey: "VOTRE_CLE_ANON_PUBLIQUE"
+  url: "https://pnaaierfouiejkxrznpi.supabase.co",
+  anonKey: "sb_publishable_h3fSpud29peq8pqpkOiNtQ_w5HG9bbO"
 };

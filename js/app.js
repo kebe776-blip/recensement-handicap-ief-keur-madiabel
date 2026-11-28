@@ -182,7 +182,7 @@
 
   function readConfig() {
     return {
-      url: String(CONFIG.url || '').trim().replace(/\/+$/, ''),
+      url: String(CONFIG.url || '').trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, ''),
       anonKey: String(CONFIG.anonKey || '').trim(),
     };
   }
@@ -916,7 +916,7 @@
     if (/Invalid API key|No API key found|apikey|JWT/i.test(message)) {
       return 'La clé publique Supabase est invalide. Vérifiez le fichier js/config.js.';
     }
-    if (code === '42P01' || /relation .* does not exist/i.test(message)) {
+    if (code === '42P01' || code === 'PGRST205' || /relation .* does not exist|Could not find the table/i.test(message)) {
       return 'La table « eleves » n\'existe pas. Exécutez le fichier supabase/schema.sql dans Supabase.';
     }
     if (code === '42501' || /permission denied|row-level security/i.test(message)) {
