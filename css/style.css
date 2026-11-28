@@ -281,6 +281,20 @@ h3 {
   margin-top: 10px;
 }
 
+.setup-admin {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.setup-admin .hint {
+  margin: 0;
+}
+
 /* ---------- Formulaire ---------- */
 
 .form-grid {

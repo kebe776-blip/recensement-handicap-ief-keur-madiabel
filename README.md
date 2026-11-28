@@ -22,7 +22,7 @@ La table `eleves`, le trigger et les règles RLS sont déjà en place. La base e
 - Types de handicap : **Visuel**, **Auditif**, **Moteur** (comme le fichier Excel).
 - Suivi médical : **Consultation**, **Ordonnance**, **Consultation et Ordonnance**, **Aucun**.
 - Liste filtrée sur l'école : tableau avec les colonnes **N°, prénom, nom, sexe, âge, type de handicap**, 10 derniers élèves par défaut, bouton pour tout afficher, recherche, total filles/garçons, récapitulatif par handicap et par suivi.
-- Export Excel au format CSV (séparateur `;`, accents conservés), protégé par le mot de passe `kebson89`.
+- Export Excel global depuis l'écran d'accueil (toutes les écoles), au format CSV (séparateur `;`, accents conservés), protégé par le mot de passe `kebson89`.
 - Aucune suppression ni modification depuis le site : les corrections se font dans Supabase.
 - Affichage adapté au téléphone.
 
@@ -114,7 +114,7 @@ Testez :
 1. Renseignez une école et un chef d'établissement.
 2. Ajoutez un élève.
 3. Vérifiez qu'il apparaît dans la liste et dans **Supabase > Table Editor > eleves**.
-4. Testez la recherche et l'export CSV.
+4. Testez la recherche et l'export global des écoles.
 5. Rechargez la page : l'école doit rester mémorisée sur l'appareil.
 
 ---
@@ -172,6 +172,8 @@ Ces informations sont mémorisées dans le navigateur de l'appareil. Le bouton *
 
 Si l'école n'a aucun élève en situation de handicap, cliquez sur **Aucun élève** : l'école et le chef sont enregistrés, les champs élèves restent vides, et la liste affiche « Aucun élève déclaré ».
 
+En bas de l'écran d'accueil, le bouton **Exporter Excel — toutes les écoles** est réservé à l'IEF (mot de passe requis).
+
 ### Ajouter un élève
 
 Remplissez le formulaire puis cliquez sur **Enregistrer l'élève**. L'école et le chef d'établissement sont repris automatiquement du profil de l'appareil. L'élève est immédiatement envoyé dans Supabase et apparaît en haut de la liste.
@@ -183,11 +185,19 @@ Remplissez le formulaire puis cliquez sur **Enregistrer l'élève**. L'école et
 - Les **10 derniers élèves** sont affichés par défaut.
 - **Afficher tous les élèves** pour voir toute l'école.
 - La recherche filtre par nom, classe, handicap, chef, localité ou observations.
-- **Exporter Excel** demande le mot de passe, puis télécharge la liste complète de l'école au format CSV, ouvrable dans Excel.
 
 ### Changer d'école
 
 Cliquez sur **Modifier** en haut. Si vous changez le nom de l'école, la liste bascule sur la nouvelle école. Les élèves déjà enregistrés ne sont pas supprimés.
+
+### Exporter toutes les écoles (IEF)
+
+1. Revenez à l'écran d'accueil (première visite ou bouton **Modifier**).
+2. Cliquez sur **Exporter Excel — toutes les écoles**.
+3. Saisissez le mot de passe `kebson89`.
+4. Le fichier `recensement-toutes-les-ecoles-...csv` contient toutes les écoles :
+   - les élèves avec le statut **Élève** ;
+   - les déclarations **Aucun élève** avec les champs élèves vides.
 
 ---
 
@@ -199,7 +209,7 @@ Mesures déjà en place :
 
 - La clé `service_role` n'est **jamais** utilisée dans le site, et l'application bloque son utilisation par erreur (ainsi que les clés secrètes `sb_secret_...`).
 - Les règles RLS autorisent seulement la **lecture** et l'**ajout**. La modification et la suppression sont bloquées.
-- L'export demande le mot de passe `kebson89`, défini dans `js/app.js`. Ce mot de passe est visible dans le code source : il empêche un export accidentel, mais ne protège pas les données contre une personne techniquement avancée.
+- L'export global de toutes les écoles demande le mot de passe `kebson89`, défini dans `js/app.js`. Ce mot de passe est visible dans le code source : il empêche un export accidentel, mais ne protège pas les données contre une personne techniquement avancée.
 - Le fichier `robots.txt` et la balise `noindex` demandent aux moteurs de recherche de ne pas indexer le site.
 - Le pied de page rappelle de ne pas diffuser le lien.
 
@@ -272,5 +282,5 @@ GitHub Pages peut mettre quelques minutes à publier. Faites `Ctrl + F5` pour fo
 - Champs obligatoires pour un élève : prénom, nom, sexe, âge, type de handicap, suivi médical. Le chef d'établissement est demandé lors de la configuration de l'école. Une déclaration « Aucun élève » ne contient que l'école et le chef.
 - Champs facultatifs : classe, localité, contact parental, observations.
 - Une seule déclaration « Aucun élève » par école (index unique).
-- Les déclarations « Aucun élève » n'apparaissent pas dans le tableau des élèves ni dans l'export CSV ; elles sont consultables dans Supabase.
+- Les déclarations « Aucun élève » apparaissent dans l'export global avec le statut « Aucun élève » et des champs élèves vides.
 - Navigateurs récents : Chrome, Edge, Firefox, Safari.

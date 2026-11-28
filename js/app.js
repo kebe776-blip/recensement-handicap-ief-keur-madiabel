@@ -58,7 +58,7 @@
   const observationsError = $('observations-error');
 
   const refreshBtn = $('refresh-btn');
-  const exportBtn = $('export-btn');
+  const exportAllBtn = $('export-all-btn');
   const exportModal = $('export-modal');
   const exportForm = $('export-form');
   const exportPassword = $('export-password');
@@ -147,13 +147,6 @@
       hour: '2-digit',
       minute: '2-digit',
     });
-  }
-
-  function slugify(value) {
-    return normalizeKey(value)
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 60) || 'ecole';
   }
 
   function csvCell(value) {
@@ -716,7 +709,6 @@
       tableWrap.hidden = true;
       emptyState.hidden = true;
       toggleAllBtn.hidden = true;
-      exportBtn.disabled = true;
     }
   }
 
@@ -729,7 +721,6 @@
       tableWrap.hidden = true;
       emptyState.hidden = true;
       toggleAllBtn.hidden = true;
-      exportBtn.disabled = true;
       listStatus.className = 'list-status is-error';
       listStatus.textContent = `${message} `;
     }
@@ -745,7 +736,6 @@
   function renderList() {
     renderStats();
     renderRecap();
-    exportBtn.disabled = students.length === 0;
     listStatus.className = 'list-status';
 
     const query = normalizeKey(searchTerm);
@@ -894,11 +884,6 @@
   }
 
   function handleExportClick() {
-    if (!students.length) {
-      showToast('Aucun élève à exporter.', 'error');
-      return;
-    }
-
     exportPassword.value = '';
     exportPasswordError.textContent = '';
     exportPassword.classList.remove('is-invalid');
@@ -911,7 +896,7 @@
   function closeExportModal() {
     exportModal.hidden = true;
     document.body.classList.remove('modal-open');
-    exportBtn.focus();
+    exportAllBtn.focus();
   }
 
   function handleExportSubmit(event) {
@@ -928,67 +913,106 @@
     }
 
     closeExportModal();
-    exportCsv();
+    exportAllData();
   }
 
-  function exportCsv() {
-    if (!students.length) {
-      showToast('Aucun élève à exporter.', 'error');
+  async function fetchAllRowsForExport() {
+    let from = 0;
+    let all = [];
+
+    while (true) {
+      const { data, error } = await client
+        .from('eleves')
+        .select('*')
+        .order('ecole_cle', { ascending: true })
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true })
+        .range(from, from + PAGE_SIZE - 1);
+
+      if (error) throw error;
+
+      const rows = data || [];
+      all = all.concat(rows);
+      if (rows.length < PAGE_SIZE) break;
+
+      from += PAGE_SIZE;
+      if (from > 100000) break;
+    }
+
+    return all;
+  }
+
+  async function exportAllData() {
+    if (!client) {
+      showToast('La base n\'est pas disponible. Rechargez la page.', 'error');
       return;
     }
 
-    const headers = [
-      'N°',
-      'Prénom',
-      'Nom',
-      'Sexe',
-      'Âge',
-      'Classe ou Daara',
-      'École ou Nom Daara',
-      'Localité',
-      'Type de handicap',
-      'Ordonnances ou Consultation',
-      'Contact parental',
-      'Observations',
-      'Chef d\'établissement',
-      'Date d\'enregistrement',
-    ];
+    try {
+      const allRows = await fetchAllRowsForExport();
+      if (!allRows.length) {
+        showToast('Aucune donnée à exporter.', 'error');
+        return;
+      }
 
-    const rows = students.map((student, index) => [
-      index + 1,
-      student.prenom,
-      student.nom,
-      student.sexe,
-      student.age,
-      student.classe || '',
-      student.ecole || (profile ? profile.ecole : ''),
-      student.localite || '',
-      student.type_handicap,
-      student.suivi_medical,
-      student.contact_parental || '',
-      student.observations || '',
-      student.chef_etablissement || '',
-      formatDateTime(student.created_at),
-    ]);
+      const headers = [
+        'N°',
+        'Statut',
+        'Prénom',
+        'Nom',
+        'Sexe',
+        'Âge',
+        'Classe ou Daara',
+        'École ou Nom Daara',
+        'Localité',
+        'Type de handicap',
+        'Ordonnances ou Consultation',
+        'Contact parental',
+        'Observations',
+        'Chef d\'établissement',
+        'Date d\'enregistrement',
+      ];
 
-    const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(csvCell).join(';')).join('\r\n')}`;
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    const now = new Date();
-    const datePart = [
-      now.getFullYear(),
-      String(now.getMonth() + 1).padStart(2, '0'),
-      String(now.getDate()).padStart(2, '0'),
-    ].join('-');
+      const rows = allRows.map((row, index) => [
+        index + 1,
+        row.aucun_eleve ? 'Aucun élève' : 'Élève',
+        row.prenom || '',
+        row.nom || '',
+        row.sexe || '',
+        row.age ?? '',
+        row.classe || '',
+        row.ecole || '',
+        row.localite || '',
+        row.type_handicap || '',
+        row.suivi_medical || '',
+        row.contact_parental || '',
+        row.observations || '',
+        row.chef_etablissement || '',
+        formatDateTime(row.created_at),
+      ]);
 
-    link.href = url;
-    link.download = `recensement-${slugify(profile ? profile.ecole : 'ecole')}-${datePart}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('Export Excel téléchargé.', 'success');
+      const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(csvCell).join(';')).join('\r\n')}`;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const now = new Date();
+      const datePart = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, '0'),
+        String(now.getDate()).padStart(2, '0'),
+      ].join('-');
+
+      link.href = url;
+      link.download = `recensement-toutes-les-ecoles-${datePart}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Export Excel de toutes les écoles téléchargé.', 'success');
+    } catch (error) {
+      console.error('Erreur lors de l\'export global', error);
+      showToast(mapError(error), 'error');
+    }
   }
 
   function showToast(message, type = 'success') {
@@ -1046,7 +1070,7 @@
 
     studentForm.addEventListener('submit', handleStudentSubmit);
     refreshBtn.addEventListener('click', loadStudents);
-    exportBtn.addEventListener('click', handleExportClick);
+    exportAllBtn.addEventListener('click', handleExportClick);
     exportForm.addEventListener('submit', handleExportSubmit);
     exportCancel.addEventListener('click', closeExportModal);
     exportBackdrop.addEventListener('click', closeExportModal);
@@ -1078,7 +1102,6 @@
 
   function init() {
     bindEvents();
-    exportBtn.disabled = true;
 
     if (!initSupabase()) return;
 

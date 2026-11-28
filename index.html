@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0f766e">
   <title>Recensement des élèves — IEF Keur Madiabel</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="css/style.css?v=20261128-3">
+  <link rel="stylesheet" href="css/style.css?v=20261128-4">
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -101,6 +101,11 @@
         </div>
         <p class="hint setup-none-hint">Si votre école n'a aucun élève en situation de handicap, cliquez sur « Aucun élève ».</p>
       </form>
+
+      <div class="setup-admin">
+        <button type="button" id="export-all-btn" class="btn btn-ghost btn-sm" title="Export protégé par mot de passe">Exporter Excel — toutes les écoles</button>
+        <p class="hint">Réservé à l'IEF. Mot de passe requis.</p>
+      </div>
     </section>
 
     <div id="app" hidden>
@@ -204,7 +209,6 @@
           </div>
           <div class="list-actions">
             <button type="button" id="refresh-btn" class="btn btn-ghost btn-sm">Rafraîchir</button>
-            <button type="button" id="export-btn" class="btn btn-secondary btn-sm" title="Export protégé par mot de passe">Exporter Excel</button>
           </div>
         </div>
 
@@ -284,7 +288,7 @@
     <div class="modal-backdrop" id="export-modal-backdrop"></div>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="export-modal-title" aria-describedby="export-modal-desc">
       <h2 id="export-modal-title">Exporter les données</h2>
-      <p class="card-subtitle" id="export-modal-desc">Saisissez le mot de passe pour télécharger le fichier Excel de l'école.</p>
+      <p class="card-subtitle" id="export-modal-desc">Saisissez le mot de passe pour télécharger le fichier Excel de toutes les écoles.</p>
       <form id="export-form" novalidate autocomplete="off">
         <div class="field">
           <label for="export-password">Mot de passe</label>
@@ -302,6 +306,6 @@
   <script src="js/vendor/supabase.js"></script>
   <script src="js/config.js?v=20261128"></script>
   <script src="js/ecoles.js?v=20261128"></script>
-  <script src="js/app.js?v=20261128-4"></script>
+  <script src="js/app.js?v=20261128-5"></script>
 </body>
 </html>
