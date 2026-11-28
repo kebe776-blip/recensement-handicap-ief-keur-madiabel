@@ -258,6 +258,7 @@ GitHub Pages peut mettre quelques minutes à publier. Faites `Ctrl + F5` pour fo
 ## Notes techniques
 
 - Site 100 % statique : HTML, CSS et JavaScript, sans compilation.
+- Les fichiers CSS/JS sont appelés avec `?v=20261128` dans `index.html` pour forcer le rechargement après un déploiement. Changez ce numéro si vous modifiez ces fichiers.
 - Bibliothèque Supabase incluse dans `js/vendor/supabase.js` (version 2.119.2), pour ne pas dépendre d'un CDN.
 - La liste `js/ecoles.js` est générée à partir de `LISTE DES ECOLES.xlsx` (101 écoles, 5 communes).
 - Âge accepté : 3 à 30 ans.
