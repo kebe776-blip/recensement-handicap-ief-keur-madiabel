@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Recensement des élèves en situation de handicap — IEF de Keur Madiabel, Académie de Kaolack.">
+  <meta name="theme-color" content="#0f766e">
+  <title>Recensement des élèves — IEF Keur Madiabel</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+            <path d="M12 22 32 12l20 10-20 10-20-10Z" fill="currentColor" opacity=".95"/>
+            <path d="M20 29v12c0 3.3 5.4 6 12 6s12-2.7 12-6V29l-12 6-12-6Z" fill="currentColor" opacity=".7"/>
+            <path d="M52 22v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="52" cy="39" r="3" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <p class="brand-kicker">IEF de Keur Madiabel · Académie de Kaolack</p>
+          <h1>Recensement des élèves en situation de handicap</h1>
+        </div>
+      </div>
+
+      <div class="profile-bar" id="profile-bar" hidden>
+        <div class="profile-info">
+          <span class="profile-label">École</span>
+          <strong id="profile-school"></strong>
+          <span class="profile-dot" aria-hidden="true">·</span>
+          <span class="profile-label">Chef</span>
+          <strong id="profile-chef"></strong>
+        </div>
+        <button type="button" id="edit-profile-btn" class="btn btn-ghost btn-sm">Modifier</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page" id="main">
+    <noscript>
+      <div class="card state-card">
+        <h2>JavaScript est nécessaire</h2>
+        <p>Activez JavaScript dans votre navigateur pour utiliser le formulaire de recensement.</p>
+      </div>
+    </noscript>
+
+    <section class="card state-card" id="config-error" hidden>
+      <div class="state-icon" aria-hidden="true">⚙️</div>
+      <h2>Configuration requise</h2>
+      <p id="config-error-message">Le site n'est pas encore connecté à Supabase.</p>
+      <ol class="setup-steps">
+        <li>Créez un projet sur <strong>supabase.com</strong>.</li>
+        <li>Dans <strong>SQL Editor</strong>, exécutez le fichier <code>supabase/schema.sql</code>.</li>
+        <li>Dans <strong>Project Settings → API</strong>, copiez l'URL du projet et la clé publique (anon/publishable).</li>
+        <li>Collez-les dans <code>js/config.js</code>, puis rechargez cette page.</li>
+      </ol>
+      <p class="hint">Le guide complet se trouve dans le fichier <code>README.md</code>.</p>
+    </section>
+
+    <section class="card setup-card" id="setup-screen" hidden>
+      <div class="setup-head">
+        <div class="setup-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/>
+            <path d="M5 21V8l7-4 7 4v13"/>
+            <path d="M9 21v-5h6v5"/>
+            <path d="M9 11h.01M15 11h.01"/>
+          </svg>
+        </div>
+        <div>
+          <h2 id="setup-title">Bienvenue</h2>
+          <p id="setup-subtitle" class="card-subtitle">Renseignez votre établissement. Ces informations resteront sur cet appareil.</p>
+        </div>
+      </div>
+
+      <form id="setup-form" novalidate>
+        <div class="field">
+          <label for="setup-ecole">École ou daara <span class="req">*</span></label>
+          <input id="setup-ecole" name="ecole" type="text" list="ecoles-list" maxlength="120" autocomplete="organization" placeholder="Ex : KEUR MADIABEL 1" required>
+          <datalist id="ecoles-list"></datalist>
+          <p class="hint">Choisissez dans la liste ou écrivez le nom de votre daara.</p>
+          <p class="field-error" id="setup-ecole-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="setup-chef">Chef d'établissement <span class="req">*</span></label>
+          <input id="setup-chef" name="chef" type="text" maxlength="120" autocomplete="name" placeholder="Prénom et nom" required>
+          <p class="field-error" id="setup-chef-error" role="alert"></p>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" id="setup-submit" class="btn btn-primary">Commencer le recensement</button>
+          <button type="button" id="setup-cancel" class="btn btn-ghost" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card form-card" aria-labelledby="form-title">
+        <div class="card-head">
+          <div>
+            <h2 id="form-title">Ajouter un élève</h2>
+            <p class="card-subtitle">Les champs marqués d'un <span class="req">*</span> sont obligatoires.</p>
+          </div>
+        </div>
+
+        <form id="student-form" novalidate autocomplete="off">
+          <div class="form-grid">
+            <div class="field">
+              <label for="prenom">Prénom <span class="req">*</span></label>
+              <input id="prenom" name="prenom" type="text" maxlength="80" data-field="prenom" aria-describedby="prenom-error" placeholder="Ex : Fatou" required>
+              <p class="field-error" id="prenom-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="nom">Nom <span class="req">*</span></label>
+              <input id="nom" name="nom" type="text" maxlength="80" data-field="nom" aria-describedby="nom-error" placeholder="Ex : Ndiaye" required>
+              <p class="field-error" id="nom-error" role="alert"></p>
+            </div>
+
+            <fieldset class="field sexe-field" data-field="sexe" aria-describedby="sexe-error">
+              <legend>Sexe <span class="req">*</span></legend>
+              <div class="segmented">
+                <label class="segment">
+                  <input type="radio" name="sexe" value="F" data-field="sexe" required>
+                  <span>Fille</span>
+                </label>
+                <label class="segment">
+                  <input type="radio" name="sexe" value="M" data-field="sexe" required>
+                  <span>Garçon</span>
+                </label>
+              </div>
+              <p class="field-error" id="sexe-error" role="alert"></p>
+            </fieldset>
+
+            <div class="field">
+              <label for="age">Âge <span class="req">*</span></label>
+              <input id="age" name="age" type="number" min="3" max="30" step="1" inputmode="numeric" data-field="age" aria-describedby="age-error" placeholder="Ex : 11" required>
+              <p class="field-error" id="age-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="classe">Classe ou daara</label>
+              <input id="classe" name="classe" type="text" list="classes-list" maxlength="80" data-field="classe" aria-describedby="classe-error" placeholder="Ex : CM1, Daara 2">
+              <datalist id="classes-list">
+                <option value="Maternelle"></option>
+                <option value="CI"></option>
+                <option value="CP"></option>
+                <option value="CE1"></option>
+                <option value="CE2"></option>
+                <option value="CM1"></option>
+                <option value="CM2"></option>
+                <option value="6e"></option>
+                <option value="5e"></option>
+                <option value="4e"></option>
+                <option value="3e"></option>
+                <option value="Daara"></option>
+              </datalist>
+              <p class="field-error" id="classe-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="localite">Localité</label>
+              <input id="localite" name="localite" type="text" maxlength="120" data-field="localite" aria-describedby="localite-error" placeholder="Ex : Keur Madiabel">
+              <p class="field-error" id="localite-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <span class="label">École ou daara</span>
+              <div class="readonly-value" id="form-ecole">—</div>
+              <p class="hint">Pour changer d'école, cliquez sur « Modifier » en haut.</p>
+            </div>
+
+            <div class="field">
+              <label for="chef_etablissement">Chef d'établissement <span class="req">*</span></label>
+              <input id="chef_etablissement" name="chef_etablissement" type="text" maxlength="120" data-field="chef_etablissement" aria-describedby="chef-error" placeholder="Prénom et nom" required>
+              <p class="field-error" id="chef-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="type_handicap">Type de handicap <span class="req">*</span></label>
+              <select id="type_handicap" name="type_handicap" data-field="type_handicap" aria-describedby="handicap-error" required>
+                <option value="">Choisir…</option>
+                <option value="Visuel">Visuel</option>
+                <option value="Auditif">Auditif</option>
+                <option value="Moteur">Moteur</option>
+              </select>
+              <p class="field-error" id="handicap-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="suivi_medical">Ordonnances ou consultation <span class="req">*</span></label>
+              <select id="suivi_medical" name="suivi_medical" data-field="suivi_medical" aria-describedby="suivi-error" required>
+                <option value="">Choisir…</option>
+                <option value="Consultation">Consultation</option>
+                <option value="Ordonnance">Ordonnance</option>
+                <option value="Consultation et Ordonnance">Consultation et Ordonnance</option>
+                <option value="Aucun">Aucun</option>
+              </select>
+              <p class="field-error" id="suivi-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="contact_parental">Contact parental</label>
+              <input id="contact_parental" name="contact_parental" type="tel" maxlength="30" inputmode="tel" data-field="contact_parental" aria-describedby="contact-error" placeholder="Ex : 77 123 45 67">
+              <p class="field-error" id="contact-error" role="alert"></p>
+            </div>
+
+            <div class="field">
+              <label for="observations">Observations</label>
+              <textarea id="observations" name="observations" rows="3" maxlength="1000" data-field="observations" aria-describedby="observations-error" placeholder="Informations complémentaires…"></textarea>
+              <p class="field-error" id="observations-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="form-actions form-actions-end">
+            <button type="submit" id="submit-btn" class="btn btn-primary btn-lg">Enregistrer l'élève</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card list-card" aria-labelledby="list-title">
+        <div class="list-head">
+          <div>
+            <h2 id="list-title">Élèves recensés</h2>
+            <p class="card-subtitle" id="list-subtitle">Liste de l'école enregistrée sur cet appareil.</p>
+          </div>
+          <div class="list-actions">
+            <button type="button" id="refresh-btn" class="btn btn-ghost btn-sm">Rafraîchir</button>
+            <button type="button" id="export-btn" class="btn btn-secondary btn-sm">Exporter CSV</button>
+          </div>
+        </div>
+
+        <div class="stats" id="stats">
+          <div class="stat-chip"><strong id="stat-total">0</strong><span>élèves</span></div>
+          <div class="stat-chip"><strong id="stat-filles">0</strong><span>filles</span></div>
+          <div class="stat-chip"><strong id="stat-garcons">0</strong><span>garçons</span></div>
+        </div>
+
+        <details class="recap">
+          <summary>Récapitulatif détaillé</summary>
+          <div class="recap-grid">
+            <div>
+              <h3>Par type de handicap</h3>
+              <ul id="recap-handicap" class="recap-list"></ul>
+            </div>
+            <div>
+              <h3>Par suivi médical</h3>
+              <ul id="recap-suivi" class="recap-list"></ul>
+            </div>
+          </div>
+        </details>
+
+        <div class="list-toolbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.5-3.5"></path>
+            </svg>
+            <input id="search-input" type="search" placeholder="Rechercher un élève, une classe, un handicap…" aria-label="Rechercher dans la liste">
+          </div>
+          <button type="button" id="toggle-all-btn" class="btn btn-ghost btn-sm" hidden>Afficher tous les élèves</button>
+        </div>
+
+        <div id="list-status" class="list-status" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap" id="table-wrap" hidden>
+          <table id="students-table">
+            <thead>
+              <tr>
+                <th scope="col">N°</th>
+                <th scope="col">Élève</th>
+                <th scope="col">Sexe</th>
+                <th scope="col">Âge</th>
+                <th scope="col">Classe</th>
+                <th scope="col">Handicap</th>
+                <th scope="col">Suivi</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Chef</th>
+                <th scope="col">Date</th>
+              </tr>
+            </thead>
+            <tbody id="students-body"></tbody>
+          </table>
+        </div>
+
+        <div class="empty-state" id="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13.5"/>
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+              <path d="M8 8h8M8 12h5"/>
+            </svg>
+          </div>
+          <h3 id="empty-title">Aucun élève enregistré</h3>
+          <p id="empty-text">Ajoutez le premier élève avec le formulaire ci-dessus.</p>
+          <button type="button" id="empty-action" class="btn btn-secondary">Ajouter un élève</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="site-footer">
+      <p>IEF de Keur Madiabel — Recensement des élèves en situation de handicap.</p>
+      <p class="footer-note">Outil interne. Merci de ne pas diffuser le lien.</p>
+    </footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ecoles.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

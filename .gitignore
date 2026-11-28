@@ -1,0 +1,7 @@
+# Fichiers système
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Dépendances éventuelles
+node_modules/
